@@ -46,7 +46,9 @@ If `is_worker` is `true`, jump to **Step 4** for `sub_tree_root`. Otherwise run 
 
 ### Step 2: Incremental Scoping & Safety Gate (Root Orchestrator)
 
-1.  **BFS Discovery**: Map `path` level-by-level via a queue (never recursive `find` or `ls -R`). Keep intermediate folders and build manifests (`package.json`, `Cargo.toml`, `go.mod`, `pyproject.toml`, `*.sln`, `*.csproj`, `Makefile`, `BUILD`). Ignore symlinks, hidden/system directories (e.g., `.git`, `.antigravity`, `node_modules`, `venv`, `dist`, `build`, `third_party`), and patterns in `.gitignore` / `.egmignore`.
+Before discovery, run the [Unsupported Source Check](references/unsupported-source-check.md) relative to this skill directory.
+
+1.  **BFS Discovery**: Map `path` level-by-level via a queue (never recursive `find` or `ls -R`, apart from the Unsupported Source Check). Keep intermediate folders and build manifests (`package.json`, `Cargo.toml`, `go.mod`, `pyproject.toml`, `*.sln`, `*.csproj`, `Makefile`, `BUILD`). Ignore symlinks, hidden/system directories (e.g., `.git`, `.antigravity`, `node_modules`, `venv`, `dist`, `build`, `third_party`), and patterns in `.gitignore` / `.egmignore`.
 2.  **Safety Gate & Spawning Approval (> 15)**: When running directory count exceeds **15**, pause and ask via single-select gate (`is_multi_select: false`):
     *   `question`: `"The target directory tree contains more than 15 subdirectories. This is a large execution scope: up to 5 parallel workers, and at least one scout per code directory (one per ~1,500 lines of source). Do you want to proceed with full-tree bootstrapping?"`
     *   `options`: `["Yes, proceed with full tree bootstrapping", "No, abort execution"]`
