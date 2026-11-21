@@ -66,7 +66,9 @@ If your harness has no subagent tool, run the scout steps inline.
     (standard headers, tables, and fenced code blocks). If a project markdown
     formatter (e.g. `npx prettier --write`) is explicitly configured in the
     repository, it may optionally be invoked.
-5.  **Subagent Delegation**: Spawn sub-orchestrator workers in parallel.
+5.  **Subagent Delegation**: Spawn sub-orchestrator workers for the non-Julia
+    directory partitions selected below. Julia package contracts follow the
+    Julia profile and do not require directory scouts.
 6.  **Mandatory Safety Gate (CRITICAL)**: Count planned documentation units, not
     folders inside a Julia package that the Julia profile treats as one unit.
     If discovery exceeds 15 other directories or package units, immediately ask
@@ -109,15 +111,16 @@ this skill directory.
 **Julia package boundary:** Apply the Julia profile before counting directories.
 A package root identified by its preferred Julia project file is one documentation
 unit. Do not descend into that package's source, extension, or test folders for the
-directory count, pruning, partitioning, or Goldfish scouts. Use its EatMe map for
-its single contract. The package can still contain non-Julia inputs: include those
+directory count, pruning, partitioning, or Goldfish scouts. Use its EatMe map, or
+the Julia profile's text fallback when EatMe is unavailable, for its single contract.
+The package can still contain non-Julia inputs: include those
 explicitly requested by the user and apply the normal discovery and safety gate to
 any separately planned work. For a mixed repository, continue discovery outside
 package boundaries; do not skip other packages or non-Julia components. Honor
 user and repository exclusions in the unsupported-source check as well as discovery.
 For a target that is itself a single Julia package and has no separately planned
-components, write the package contract directly from the map using the Julia
-profile, then perform Step 5's final verification and drift-review offer. Do not
+components, write the package contract directly using the Julia profile, then
+perform Step 5's final verification and drift-review offer. Do not
 invoke the directory scout or root blueprint flow for that package. If the user
 requested separate non-package work, handle it under the normal workflow without
 re-scanning the package as a set of components.
