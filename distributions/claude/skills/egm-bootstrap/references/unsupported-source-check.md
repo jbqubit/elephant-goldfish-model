@@ -9,6 +9,11 @@ The Root Orchestrator runs this check once, before discovery.
 
 1.  Run this command, replacing `<path>` with the target `path`:
 
+    If the user or repository instructions exclude paths, filter the file list
+    against those rules and any `.egmignore` rules before counting extensions.
+    The unmodified command below does not apply `.egmignore` or custom exclusions;
+    use an equivalent filtered command in that case. Never inspect excluded content.
+
     ```sh
     (cd "<path>" && { git ls-files -z --cached --others --exclude-standard 2>/dev/null ||
         find . -type f -print0; } | tr '\0' '\n' | sed 's|^\./||' |

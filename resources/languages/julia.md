@@ -35,21 +35,31 @@ of this profile are for checking them and for working without them.
     Environments such as `docs/`, `test/`, and `benchmark/` have no `uuid`;
     skip them.
 2.  **Find EatMe.** Use the folder named by the `EATME_JL` environment
-    variable. If it is unset or has no `scripts/eatme`, tell the user that
-    EatMe is not available, then continue with the text rules below and say
-    in your output that the package map was built without EatMe.
-3.  **Run it.** For each package, follow `$EATME_JL/prompts/run.md`. It
-    checks whether `EatMe.jl.md` is current and asks the user before loading
-    the package. Do this once per package per conversation.
-4.  **Read it.** Search `EatMe.jl.md` by heading (`## ` for sections,
+    variable. If it is unset or has no `scripts/eatme`, explain that it must
+    point to an EatMe checkout (for example `export EATME_JL=/path/to/EatMe.jl`).
+    If the user supplies a path, use it for the session. Otherwise continue with
+    the text rules below and say the package map was built without EatMe.
+3.  **Run it.** Resolve the output map and its matching index once per package.
+    Default to `EatMe.jl.md`; apply any user- or repository-requested artifact
+    prefix to both files. Follow `$EATME_JL/prompts/run.md`, passing the chosen
+    map to `check --output` and `finish`. Ask before loading a package unless
+    already authorized. Before filling, identify the configured model endpoint,
+    fallback, and source excerpts sent there; obtain authorization for each
+    destination unless already given. Do this once per package per conversation.
+    Static scan exclusions do not constrain code executed by a package when loaded.
+    Pass every applicable literal package-relative exclusion as `--exclude <path>`
+    to both `check` and `prepare` (or `run`). EatMe does not accept glob exclusions:
+    resolve those rules to explicit paths without inspecting excluded contents, or
+    stop and report the unsupported policy rather than silently omitting it.
+4.  **Read it.** Search the selected map by heading (`## ` for sections,
     `` ### `name` `` for a public name) before reading the package's source,
-    and look up the files you work on in `EatMe.jl.index.md`. Treat
+    and look up the files you work on in its matching index. Treat
     descriptions labeled *inferred* or *unclear* as leads to check in the
     code, not as facts. If the files are stale, say so and check their claims
     against the code. Both files are generated output: never treat them as
     source, and do not edit them.
-5.  **For helpers.** List this profile and each package's `EatMe.jl.md` and
-    `EatMe.jl.index.md` in the preflight's Helpers step.
+5.  **For helpers.** List this profile and each package's selected map and index
+    paths in the preflight's Helpers step.
 
 ## Layout
 

@@ -10,7 +10,9 @@ Frontmatter and link checks run in `pytest tests/unit` (see [TESTING.md](../../T
    - Verify generated `README.md` files contain Interface, Invariants, Side Effects, and relative links.
 2. **Safety Gate Threshold (>15 Subdirectories)**:
    - Target a directory with 16+ subdirectories.
-   - Verify that discovery pauses upon reaching >15 directories and requests user confirmation in chat before proceeding.
+   - Verify that discovery pauses upon reaching >15 planned non-package directories or
+     Julia package units and requests user confirmation in chat before proceeding.
+   - Verify that one Julia package with >15 internal directories does not trigger the gate.
 3. **Inline Scout Fallback**:
    - Run in an environment without task delegation tools.
    - Verify that the agent reads source files and performs the scout steps inline, then generates and checks the contracts.
