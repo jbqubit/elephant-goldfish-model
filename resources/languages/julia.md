@@ -39,25 +39,37 @@ of this profile are for checking them and for working without them.
     point to an EatMe checkout (for example `export EATME_JL=/path/to/EatMe.jl`).
     If the user supplies a path, use it for the session. Otherwise continue with
     the text rules below and say the package map was built without EatMe.
-3.  **Run it.** Resolve the output map and its matching index once per package.
-    Default to `EatMe.jl.md`; apply any user- or repository-requested artifact
-    prefix to both files. Follow `$EATME_JL/prompts/run.md`, passing the chosen
-    map to `check --output` and `finish`. Ask before loading a package unless
-    already authorized. Before filling, identify the configured model endpoint,
-    fallback, and source excerpts sent there; obtain authorization for each
-    destination unless already given. Do this once per package per conversation.
-    Static scan exclusions do not constrain code executed by a package when loaded.
-    Pass every applicable literal package-relative exclusion as `--exclude <path>`
-    to both `check` and `prepare` (or `run`). EatMe does not accept glob exclusions:
-    resolve those rules to explicit paths without inspecting excluded contents, or
-    stop and report the unsupported policy rather than silently omitting it.
-4.  **Read it.** Search the selected map by heading (`## ` for sections,
-    `` ### `name` `` for a public name) before reading the package's source,
-    and look up the files you work on in its matching index. Treat
-    descriptions labeled *inferred* or *unclear* as leads to check in the
-    code, not as facts. If the files are stale, say so and check their claims
-    against the code. Both files are generated output: never treat them as
-    source, and do not edit them.
+3.  **Establish readiness.** Resolve the output map and its matching index once
+    per package. Default to `EatMe.jl.md`; apply any user- or repository-requested
+    artifact prefix to both files and their `.status.json` companion. Run
+    `$EATME_JL/scripts/eatme check <package> --json --output <map>`, passing every
+    applicable literal package-relative exclusion as `--exclude <path>`.
+    **Read only `status-for-egm`.** All other status-file fields are private to EatMe.
+
+    | Token | Meaning and required action |
+    | --- | --- |
+    | `eatme-state-ready` | EatMe has established source freshness, artifact integrity, and compliance with its declared coverage and claim-review policy. Use the map and index within their declared scope without further EatMe verification. This does not certify package correctness, passing tests, or scientific validity. |
+    | `eatme-state-partial` | Do not consume the outputs. Ask EatMe to complete its work, then check again. |
+    | `eatme-state-stale` | Do not consume the outputs. Ask EatMe to refresh them, then check again. |
+    | `eatme-state-invalid` | Do not consume the outputs. Ask EatMe to repair or regenerate them, then check again. |
+    | `eatme-state-unknown` | Do not consume the outputs. Ask EatMe to establish readiness, then check again. |
+
+    Only `eatme-state-ready` permits consumption. Do not infer readiness from
+    Markdown or EatMe's internal metadata. Hand non-ready work to EatMe's
+    `$EATME_JL/prompts/run.md` procedure with the chosen output and exclusions;
+    the consumer does not inspect internal completion bookkeeping. Check again
+    after EatMe finishes. Do not fall back to a partial or stale map.
+    Ask before loading a package unless already authorized. Before sending source
+    excerpts, identify the configured endpoint and fallback and obtain authorization
+    for each destination unless already given. Static scan exclusions do not
+    constrain code executed by a loaded package. Resolve glob exclusions to literal
+    paths without inspecting excluded contents.
+4.  **Read ready outputs.** Search the selected map by heading (`## ` for sections,
+    `` ### `name` `` for a public name) before reading the package's source, and
+    look up relevant files in its matching index. Preserve the map's claim attribution
+    and declared scope. EGM verifies additional claims it introduces rather than
+    repeating EatMe's readiness checks. Both files are generated output: never
+    treat them as source, and do not edit them.
 5.  **For helpers.** List this profile and each package's selected map and index
     paths in the preflight's Helpers step.
 
@@ -200,8 +212,8 @@ project file, `test/Project.toml`, or `docs/Project.toml`.
     citation taken from its location, each package extension with the
     packages that load it, and a link to `EatMe.jl.md` for methods and
     signatures. Invariants and Side Effects: items labeled *doc*, *doc\**,
-    *owner*, *comment*, *test*, or *reflection*, plus *inferred* items you
-    have confirmed in the code. Verification: the [Tests](#tests) command
+    *owner*, *comment*, *test*, or *reflection*, plus *inferred* items with their
+    attribution preserved. Verify any additional claims EGM introduces. Verification: the [Tests](#tests) command
     from the package's project file.
 *   Without `EatMe.jl.md`, build the same contract from the text rules: read
     `src/<Name>.jl` first, then the files it `include`s, and decide which
@@ -258,5 +270,5 @@ the code, search for every method of the function involved as described in
 *   Report documented exports that the module no longer exports or defines.
 *   Report methods added to other modules' functions, internal ones
     included, that the documentation omits.
-*   Use a current `EatMe.jl.md` (see [Preflight](#preflight)) to confirm
+*   Use an `eatme-state-ready` map (see [Preflight](#preflight)) to confirm
     exports and the methods added to other modules' functions.

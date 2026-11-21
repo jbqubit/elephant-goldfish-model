@@ -36,3 +36,23 @@ def test_profiles_have_the_required_sections() -> None:
     second = {title for level, title in headings if level == "##"}
     assert {"Recognize", "Skill Notes"} <= second, f"{path}: missing sections"
     assert "../preflight.md" in text, f"{path}: must link back to the preflight"
+
+
+def test_julia_consumes_only_the_eatme_readiness_contract() -> None:
+  text = (ROOT / "resources/languages/julia.md").read_text(encoding="utf-8")
+  assert "**Read only `status-for-egm`.**" in text
+  assert "Only `eatme-state-ready` permits consumption" in text
+  assert "without further EatMe verification" in text
+  assert "does not certify package correctness, passing tests, or scientific validity" in text
+  assert "Do not fall back to a partial or stale map" in text
+  expected = {
+      "partial": "complete its work",
+      "stale": "refresh them",
+      "invalid": "repair or regenerate them",
+      "unknown": "establish readiness",
+  }
+  for state, action in expected.items():
+    row = next(line for line in text.splitlines() if f"| `eatme-state-{state}` |" in line)
+    assert "Do not consume the outputs" in row
+    assert action in row and "check again" in row
+  assert "fill.status" not in text and "source.status" not in text
